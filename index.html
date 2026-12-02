@@ -258,6 +258,34 @@
     .check-list li:last-child{border-bottom:none}
     .check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid #c8627c;flex-shrink:0;margin-top:1px}
     .tagline{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:#B08A36;font-size:16px;text-align:center;margin-top:10px}
+/* Dining etiquette v2 additions (dn-*) */
+.dn-intro{font-size:12.5px;color:#55607A;line-height:1.55;margin:-2px 2px 10px;font-style:italic}
+.dn-chop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.dn-chop-item{background-color:#FAF8F4 !important;border:1px solid #ECEEF4;border-radius:12px;padding:10px 11px}
+.dn-chop-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;font-weight:600;color:#141B2D;line-height:1.2}
+.dn-chop-txt{font-size:12px;color:#2A3450;line-height:1.45;margin-top:2px}
+.dn-genre{background-color:#FFFFFF !important;border:1px solid #ECEEF4;border-radius:14px;margin-bottom:8px;overflow:hidden}
+.dn-genre:last-child{margin-bottom:0}
+.dn-genre summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;min-height:48px;background-color:#FFFFFF !important;-webkit-tap-highlight-color:transparent}
+.dn-genre summary::-webkit-details-marker{display:none}
+.dn-genre-ico{font-size:18px;flex-shrink:0}
+.dn-genre-t{flex:1;font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:600;color:#141B2D;line-height:1.2}
+.dn-genre-t small{display:block;font-family:'Jost','DM Sans',sans-serif;font-size:11px;font-weight:400;color:#7A869E;letter-spacing:.2px;margin-top:2px}
+.dn-genre-chev{color:#c8627c;font-size:14px;transition:transform .2s ease}
+.dn-genre[open] .dn-genre-chev{transform:rotate(90deg)}
+.dn-genre-body{padding:0 14px 6px;background-color:#FFFFFF !important}
+.dn-ph-group{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:#7A869E;margin:14px 0 4px}
+.dn-ph-group:first-child{margin-top:0}
+.dn-ph{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background-color:#FFFFFF !important;border:none;border-bottom:1px solid #ECEEF4;padding:10px 0;min-height:52px;cursor:pointer;font:inherit;color:#2A3450 !important;-webkit-tap-highlight-color:transparent}
+.dn-ph:last-child{border-bottom:none}
+.dn-ph-main{flex:1;min-width:0}
+.dn-ph-ro{display:block;font-size:14px;font-weight:600;color:#141B2D}
+.dn-ph-en{display:block;font-size:12px;color:#55607A;margin-top:1px}
+.dn-ph-jp{font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:13px;color:#7A869E;flex-shrink:0;max-width:42%;text-align:right;line-height:1.35}
+.dn-ph-show{font-size:11px;font-weight:600;color:#A84862 !important;background-color:#FDF1F4 !important;border-radius:999px;padding:4px 9px;flex-shrink:0}
+.dn-show-jp{font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-size:32px;line-height:1.45;color:#000000;font-weight:600;padding:18px 6px;border-top:2px solid #000000;border-bottom:2px solid #000000}
+.dn-show-ro{font-size:15px;font-weight:600;color:#141B2D;margin-top:16px}
+.dn-show-en{font-size:12px;color:#55607A;margin-top:4px;font-style:italic}
     .cta-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;background-color:#c8627c!important;color:#FFFFFF!important}
     .diet-person{padding:10px 0;border-bottom:1px solid #ECEEF4}
     .diet-person:last-child{border-bottom:none}
@@ -436,6 +464,20 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="phrase-modal" onclick="if(event.target===this)closePhrase()" style="background-color:rgba(12,20,38,.72)">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Show the staff">
+    <div class="modal-grabber"></div>
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Show the staff</div>
+        <div class="modal-title-jp">お店の方にお見せください</div>
+      </div>
+      <button type="button" class="modal-close" onclick="closePhrase()" aria-label="Close">&times;</button>
+    </div>
+    <div id="phrase-body"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="taxi-modal" onclick="if(event.target===this)closeTaxi()">
   <div class="modal" role="dialog" aria-modal="true" aria-label="Show the driver">
     <div class="modal-grabber"></div>
@@ -462,7 +504,7 @@
    Families: L = Lehman, M = Markus, B = both together
 ═══════════════════════════════════════════════════════ */
 var CONFIG = {
-  version: 'v1',
+  version: 'v2',
   tripTitle: 'Japan in Winter',
   client: 'Haley Lehman',
   startDate: '2026-12-21',
@@ -1320,7 +1362,58 @@ function renderTables(){
   document.getElementById('tab-tables').innerHTML=h;
 }
 
-/* ══════════════ RENDER: DINING ETIQUETTE (HCI guidelines 2026-11 v2) ══════════════ */
+/* Dining etiquette v2 data: restaurant genres + phrasebook */
+var GENRES=[
+  ['🍣','Sushi-ya','Counter, omakase',[
+    ['👨‍🍳','Follow the chef','At an omakase counter the chef sets the pace. Eat each piece as soon as it is placed in front of you.'],
+    ['🔁','Conveyor sushi','At <em>kaiten-zushi</em>, take what you like but never return a plate to the belt once you have touched it.']]],
+  ['🍂','Kaiseki','Seasonal multi-course',[
+    ['🍁','The season on the plate','Each course expresses the moment in the year, moving from delicate to more intense flavours. Take a moment to look before you eat; the vessels are chosen as carefully as the food.'],
+    ['🥣','Lidded bowls','Soups arrive covered. See <em>At the table</em> above for how to open and close them gracefully.']]],
+  ['🔥','Yakiniku','Grill-at-the-table beef',[
+    ['🧂','Salt before sauce','Let the grill heat fully, then start with salted cuts such as <em>tan</em> (tongue) before moving to cuts in <em>tare</em>, so the sauce does not burn onto the grill.'],
+    ['🥬','Wrap it','Wrapping meat in <em>sanchu</em> lettuce with a little kimchi or namul is the classic way to eat it.'],
+    ['🔄','Fresh grill','When the mesh blackens, ask for a new one; staff will also adjust the heat.']]],
+  ['🏮','Izakaya','Lively pub, shared plates',[
+    ['🍢','Share everything','Order several small plates for the table and keep ordering through the evening. Edamame and karaage with a first beer or highball is the classic start.'],
+    ['🥢','Otoshi','A small dish you did not order may arrive with the first drinks. It is the cover charge, usually a few hundred yen each, not a mistake.'],
+    ['🍺','Nomihōdai','All-you-can-drink plans run for a set time, typically 90 minutes to two hours, with a last order called before the end.'],
+    ['🙋','Calling staff','Staff rarely check in after the first order. A clear <em>sumimasen</em> or the call button on the table brings them over.']]],
+  ['🍜','Ramen, soba &amp; udon','Quick, everyday noodles',[
+    ['🎫','The ticket machine','Many shops have a machine by the door: choose, pay, and hand the ticket to the staff. They may ask hot or cold, or how firm you like your noodles.'],
+    ['⏱️','Eat and go','Shops are small and turn quickly. Keep conversation light and leave once you have finished.'],
+    ['😋','Slurp freely','Slurping is the correct way to enjoy noodles here.']]]
+];
+var PHRASES=[
+  ['Arriving',[
+    ['Yoyaku shite imasu','We have a reservation.','予約しています'],
+    ['Futari desu','Two people, please.','二人です'],
+    ['Kauntā-seki o onegai shimasu','A counter seat, please.','カウンター席をお願いします']]],
+  ['During the meal',[
+    ['Sumimasen','Excuse me (to call staff).','すみません'],
+    ['Itadakimasu','Said before the first bite.','いただきます'],
+    ['O-mizu o onegai shimasu','Water, please.','お水をお願いします'],
+    ['Osusume wa nan desu ka?','What do you recommend?','おすすめは何ですか？'],
+    ['Kore o onegai shimasu','This one, please.','これをお願いします'],
+    ['Shashin o totte mo ii desu ka?','May I take a photograph?','写真を撮ってもいいですか？'],
+    ['Oishii desu','It is delicious.','おいしいです']]],
+  ['Paying &amp; leaving',[
+    ['O-kaikei o onegai shimasu','The bill, please.','お会計をお願いします'],
+    ['Kādo wa tsukaemasu ka?','Can I pay by card?','カードは使えますか？'],
+    ['Gochisōsama deshita','Thank you for the meal.','ごちそうさまでした']]]
+];
+window.showPhrase=function(gi,pi){
+  var ph=(PHRASES[gi]||[])[1]; ph=ph&&ph[pi]; if(!ph)return;
+  document.getElementById('phrase-body').innerHTML='<div class="taxi-card"><div class="dn-show-jp">'+ph[2]+'</div><div class="dn-show-ro">'+ph[0]+'</div><div class="dn-show-en">'+ph[1]+'</div></div>';
+  document.getElementById('phrase-modal').classList.add('active');
+  document.body.style.overflow='hidden';
+};
+window.closePhrase=function(){
+  document.getElementById('phrase-modal').classList.remove('active');
+  document.body.style.overflow='';
+};
+
+/* ══════════════ RENDER: DINING ETIQUETTE (HCI guidelines 2026-11 v2 + Dec 2026 upgrade) ══════════════ */
 function renderDining(){
   function ri(icon,title,body,crit){return '<div class="rule-item'+(crit?' critical':'')+'"><span class="rule-icon">'+icon+'</span><div class="rule-text"><strong>'+title+'</strong>'+body+'</div></div>';}
   document.getElementById('tab-dining').innerHTML=''
@@ -1352,16 +1445,68 @@ function renderDining(){
     +ri('👕','Fragrance on clothing.','Scent from laundry products or earlier wear can linger even when none is applied that day. Choose freshly laundered clothing, washed with unscented products.')
     +ri('🍬','Chewing gum','Please dispose of chewing gum before arriving.')
     +'<div class="callout">A note from our team: one guest had applied no perfume that day, yet her clothing still carried the scent from earlier wear, and at a quiet counter it was noticed. Freshly laundered clothing avoids this entirely.</div></div>'
-    +'<div class="section-label"><span class="sec-num">7</span>At the counter</div>'
+    +'<div class="section-label"><span class="sec-num">7</span>From the door to your seat</div>'
+    +'<div class="util-card">'
+    +ri('🙇','A greeting at the door','Staff will welcome you with <em>irasshaimase</em>. No reply is expected; a smile or a small nod is perfect. For our reservations, simply give the name on the booking.')
+    +ri('🪑','Wait to be seated','Wait at the entrance to be shown to your places rather than choosing seats yourself. At a counter, the chef has often planned who sits where.')
+    +ri('👞','Tatami rooms','Private rooms with tatami (<em>zashiki</em>) mean shoes off at the step. Shoes that slip on and off easily, and presentable socks, make this effortless. Never step on the tatami in outdoor shoes or slippers.')
+    +ri('🧻','Oshibori','The warm towel offered as you sit is for your hands only. Avoid wiping your face or neck with it; fold it and set it aside.')
+    +ri('🤧','Personal care','Blow your nose or clear your throat away from the table, in the restroom. At a quiet counter it is noticed.')
+    +'</div>'
+    +'<div class="section-label"><span class="sec-num">8</span>At the counter</div>'
     +'<div class="util-card">'
     +ri('🍣','Enjoy each piece as it is served.','Sushi is made for the moment it reaches you. If the chef has already seasoned a piece, enjoy it as it is, with no soy sauce needed.')
     +ri('📷','Photography.','Ask the chef before taking pictures and keep them brief. No flash, and no photographs of the chef or other diners without their consent.')
     +ri('📱','Phones and conversation.','Keep phones silent, step outside for calls, and match your voice to the room.')
     +ri('⌚','Belongings.','Counters are often a single piece of fine hinoki cypress. Remove watches, rings and bracelets before sitting, and keep phones, cameras and keys off the counter, safely in a bag or pocket.')
     +'</div>'
-    +'<div class="section-label"><span class="sec-num">8</span>Gratitude &amp; tipping</div>'
+    +'<div class="section-label"><span class="sec-num">9</span>Sushi, piece by piece</div>'
+    +'<div class="util-card"><p class="util-p">Every piece of <em>nigiri</em> is a balance of <em>shari</em> (the seasoned rice) and <em>neta</em> (what sits on it). The chef builds the meal as a progression, and it rewards following his lead.</p>'
+    +ri('🐟','The order of the meal','An omakase usually opens with lighter white fish such as <em>tai</em> and <em>hirame</em>, moves through the silver-skinned <em>hikari-mono</em>, and builds towards richer pieces like <em>toro</em> and <em>uni</em>. Courses may be served before or between the sushi.')
+    +ri('🥢','One bite','Each piece is shaped to be eaten whole. Fingers or chopsticks are both correct at a sushi counter.')
+    +ri('🫗','If soy sauce is offered','Touch only the <em>neta</em> to the soy sauce, never the rice, which crumbles and drowns the fish. Use very little.')
+    +ri('🫚','Gari','The pickled ginger cleanses the palate between pieces. Take a sliver between different fish rather than eating it with the sushi.')
+    +'</div>'
++'<div class="section-label"><span class="sec-num">10</span>At the table</div>'
+    +'<div class="util-card">'
+    +ri('🙏','Itadakimasu','Said quietly before the first bite, it thanks everyone and everything that brought the meal to you, from the producers to the chef. The chef will notice and appreciate it.')
+    +ri('🍚','Lift small bowls','Bring rice and soup bowls up towards you rather than leaning over the table. Soup is sipped straight from the bowl; there is no spoon.')
+    +ri('🥣','Lidded bowls','Steady the bowl with your left hand, lift the lid with your right, turn it over so the condensation stays inside, and set it beside the bowl. Replace the lid when you have finished. If it sticks, gently squeeze the rim of the bowl.')
+    +ri('🍱','Shared plates','When taking from an arranged platter, start from the front left so the presentation holds for the next person.')
+    +ri('🍶','Pouring','Fill your companions’ glasses rather than your own, and let them fill yours. Sake and beer are often served for sharing for exactly this reason.')
+    +ri('🍜','Slurping','With noodles (ramen, soba, udon) slurping is not rude; it cools the noodles and is taken as a sign of enjoyment.')
+    +'</div>'
+    +'<div class="util-card"><div class="util-card-title">Chopsticks</div><p class="util-p">Rest your chopsticks on the <em>hashioki</em> when you pause, tips to the left. Several habits are avoided because they echo funeral rites:</p>'
+    +'<div class="dn-chop">'+[
+      ['Tatebashi','Standing chopsticks upright in rice.'],
+      ['Hiroibashi','Passing food from one pair of chopsticks to another.'],
+      ['Sashibashi','Spearing food with the tips.'],
+      ['Yosebashi','Pulling a dish towards you with chopsticks.'],
+      ['Mayoibashi','Hovering over dishes, undecided.'],
+      ['Watashibashi','Laying chopsticks across the top of a bowl.']
+    ].map(function(c){return '<div class="dn-chop-item"><div class="dn-chop-name">'+c[0]+'</div><div class="dn-chop-txt">'+c[1]+'</div></div>';}).join('')+'</div></div>'
++'<div class="section-label"><span class="sec-num">11</span>Know the room</div>'
+    +'<p class="dn-intro">Each style of restaurant has its own rhythm. Tap one to open it.</p>'
+    +'<div class="util-card" style="padding:10px">'+GENRES.map(function(g){
+      return '<details class="dn-genre"><summary><span class="dn-genre-ico">'+g[0]+'</span><span class="dn-genre-t">'+g[1]+'<small>'+g[2]+'</small></span><span class="dn-genre-chev">›</span></summary><div class="dn-genre-body">'
+        +g[3].map(function(r){return ri(r[0],r[1],r[2]);}).join('')+'</div></details>';
+    }).join('')+'</div>'
+    +'<div class="section-label"><span class="sec-num">12</span>Settling the bill</div>'
+    +'<div class="util-card">'
+    +ri('🧾','Where to pay','At fine-dining and hotel restaurants the bill is usually settled at your seat. In most casual places the bill is left with you and paid at the register by the door as you leave. If in doubt, ask for <em>o-kaikei</em>.')
+    +ri('💳','Cards','Cards are accepted almost everywhere you will dine, but smaller bars, noodle shops and izakaya may be cash only. Carry some yen.')
+    +ri('🙅','No tip on the table','A tip left behind is treated as forgotten change, and staff may follow you down the street to return it. Service is already in the price.')
+    +'</div>'
+    +'<div class="section-label"><span class="sec-num">13</span>Gratitude &amp; tipping</div>'
     +'<div class="util-card"><p class="util-p">Tipping is not customary in Japan. The thanks that matters is spoken: a sincere <em>Gochisōsama deshita</em> (“thank you for the meal”) as you leave is warmly appreciated.</p></div>'
-    +'<div class="section-label" id="dine-checklist"><span class="sec-num">9</span>Before you leave for dinner</div>'
+    +'<div class="section-label"><span class="sec-num">14</span>Useful phrases</div>'
+    +'<p class="dn-intro">Tap any phrase to show it in large Japanese script to the staff.</p>'
+    +'<div class="util-card">'+PHRASES.map(function(g,gi){
+      return '<div class="dn-ph-group">'+g[0]+'</div>'+g[1].map(function(ph,pi){
+        return '<button type="button" class="dn-ph" onclick="showPhrase('+gi+','+pi+')"><span class="dn-ph-main"><span class="dn-ph-ro">'+ph[0]+'</span><span class="dn-ph-en">'+ph[1]+'</span></span><span class="dn-ph-jp">'+ph[2]+'</span><span class="dn-ph-show">Show</span></button>';
+      }).join('');
+    }).join('')+'</div>'
+    +'<div class="section-label" id="dine-checklist"><span class="sec-num">15</span>Before you leave for dinner</div>'
     +'<div class="util-card"><ul class="check-list">'
     +['Arrival time checked in your itinerary','Dress code noted','No perfume, cologne or scented products','Watches and jewellery ready to remove','Phone on silent, with our number saved: +81 90 6158 9006'].map(function(t){return '<li><span class="check-box"></span><span>'+esc(t)+'</span></li>';}).join('')
     +'</ul></div>'
