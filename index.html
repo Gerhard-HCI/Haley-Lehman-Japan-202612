@@ -258,6 +258,24 @@
     .check-list li:last-child{border-bottom:none}
     .check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid #c8627c;flex-shrink:0;margin-top:1px}
     .tagline{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:#B08A36;font-size:16px;text-align:center;margin-top:10px}
+/* Show-the-chef diet card (dc-*) */
+.dc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:none;background-color:#131e36 !important;color:#FFFFFF !important;font:inherit;font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dc-btn:active{background-color:#1a2848 !important}
+.dc-card{background-color:#FFFFFF !important;border-radius:16px;padding:20px 18px;border:1px solid #ECEEF4;color:#000000}
+.dc-jp{font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:#000000}
+.dc-h{font-size:22px;font-weight:600;text-align:center;line-height:1.4;padding-bottom:12px;border-bottom:2px solid #000000}
+.dc-sub{font-size:12px;color:#55607A;text-align:center;margin-top:6px;font-style:italic}
+.dc-sec{font-size:17px;font-weight:600;margin:18px 0 6px}
+.dc-list{list-style:none;margin:0;padding:0}
+.dc-list li{font-size:19px;line-height:1.5;padding:4px 0 4px 22px;position:relative}
+.dc-list li::before{content:'✕';position:absolute;left:0;top:5px;font-size:15px;color:#B3261E}
+.dc-person{border-top:1px solid #DADDE5;padding:12px 0 4px}
+.dc-name{font-size:20px;font-weight:600}
+.dc-name small{font-family:'Jost','DM Sans',sans-serif;font-size:12px;font-weight:400;color:#55607A;margin-left:6px}
+.dc-plus{font-size:15px;color:#333333;margin:4px 0 2px}
+.dc-note{font-size:16px;line-height:1.55;margin-top:4px}
+.dc-foot{border-top:2px solid #000000;margin-top:16px;padding-top:12px}
+.dc-thanks{font-size:18px;text-align:center;margin-top:12px}
 /* Dining etiquette v2 additions (dn-*) */
 .dn-intro{font-size:12.5px;color:#55607A;line-height:1.55;margin:-2px 2px 10px;font-style:italic}
 .dn-chop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
@@ -464,6 +482,20 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="chef-modal" onclick="if(event.target===this)closeChef()" style="background-color:rgba(12,20,38,.72)">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Show the chef">
+    <div class="modal-grabber"></div>
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Show the chef</div>
+        <div class="modal-title-jp">料理人の方にお見せください</div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeChef()" aria-label="Close">&times;</button>
+    </div>
+    <div id="chef-body"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="phrase-modal" onclick="if(event.target===this)closePhrase()" style="background-color:rgba(12,20,38,.72)">
   <div class="modal" role="dialog" aria-modal="true" aria-label="Show the staff">
     <div class="modal-grabber"></div>
@@ -504,7 +536,7 @@
    Families: L = Lehman, M = Markus, B = both together
 ═══════════════════════════════════════════════════════ */
 var CONFIG = {
-  version: 'v2',
+  version: 'v3',
   tripTitle: 'Japan in Winter',
   client: 'Haley Lehman',
   startDate: '2026-12-21',
@@ -993,7 +1025,17 @@ var DIET = {
         ['Stella','The list above, plus no crab, octopus, scallops, clams, oysters or other shellfish, no lobster and no white fish.'],
         ['Jonathan','The list above, plus no crab, octopus, scallops, clams, oysters or other shellfish and no white fish; orders à la carte.']
       ],
-      note:'At sushi, Sophie, Stella and Jonathan mostly eat salmon and tuna.' },
+      note:'At sushi, Sophie, Stella and Jonathan mostly eat salmon and tuna.',
+      ja:{
+        all:['内臓・ホルモン類','魚や肉の頭（かぶと等）','ウニ','イカ','穴子','鴨肉','ラム肉（羊肉）'],
+        people:[
+          ['ヘイリー','Haley',[],'上記のみです。量は通常どおりで結構です。'],
+          ['ソフィー','Sophie',['豚肉','カニ','タコ','貝類（ホタテ、アサリ・ハマグリ、牡蠣など）'],''],
+          ['ステラ','Stella',['カニ','タコ','貝類（ホタテ、アサリ・ハマグリ、牡蠣など）','ロブスター・伊勢海老','白身魚'],''],
+          ['ジョナサン','Jonathan',['カニ','タコ','貝類（ホタテ、アサリ・ハマグリ、牡蠣など）','白身魚'],'アラカルトで注文します。']
+        ],
+        notes:['重度のアレルギーはありません。微量の混入は問題ありません。','醤油・ナッツ・ごまは大丈夫です。','お寿司では、ソフィー様・ステラ様・ジョナサン様は主にサーモンとマグロをいただきます。']
+      } },
   M:{ summary:null, all:null, people:[], note:null }
 };
 
@@ -1362,6 +1404,35 @@ function renderTables(){
   document.getElementById('tab-tables').innerHTML=h;
 }
 
+/* Show-the-chef: dietary card in Japanese, from DIET[fk].ja */
+function chefBtns(){
+  var fams=VIEW==='B'?['L','M']:[VIEW];
+  return fams.filter(function(fk){return DIET[fk]&&DIET[fk].ja;}).map(function(fk){
+    return '<button type="button" class="dc-btn" onclick="showChef(\''+fk+'\')">🍽️ Show the chef'+(VIEW==='B'?' · '+esc(CONFIG.families[fk].name):'')+'</button>';
+  }).join('');
+}
+window.showChef=function(fk){
+  var d=DIET[fk], j=d&&d.ja; if(!j)return;
+  var li=function(a){return '<ul class="dc-list dc-jp">'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';};
+  var h='<div class="dc-card"><div class="dc-jp dc-h">お客様の食事制限について</div>'
+    +'<div class="dc-sub">Our dietary requirements · '+esc(CONFIG.families[fk].name)+'</div>'
+    +'<div class="dc-jp dc-sec">全員、以下は召し上がれません</div>'+li(j.all);
+  j.people.forEach(function(p){
+    h+='<div class="dc-person"><div class="dc-jp dc-name">'+esc(p[0])+'様<small>'+esc(p[1])+'</small></div>'
+      +(p[2].length?'<div class="dc-jp dc-plus">上記に加えて：</div>'+li(p[2]):'')
+      +(p[3]?'<div class="dc-jp dc-note">'+esc(p[3])+'</div>':'')+'</div>';
+  });
+  h+='<div class="dc-foot">'+j.notes.map(function(n){return '<div class="dc-jp dc-note">'+esc(n)+'</div>';}).join('')
+    +'<div class="dc-jp dc-thanks">どうぞよろしくお願いいたします。</div></div></div>';
+  document.getElementById('chef-body').innerHTML=h;
+  document.getElementById('chef-modal').classList.add('active');
+  document.body.style.overflow='hidden';
+};
+window.closeChef=function(){
+  document.getElementById('chef-modal').classList.remove('active');
+  document.body.style.overflow='';
+};
+
 /* Dining etiquette v2 data: restaurant genres + phrasebook */
 var GENRES=[
   ['🍣','Sushi-ya','Counter, omakase',[
@@ -1429,7 +1500,7 @@ function renderDining(){
     +'</div>'
     +'<div class="section-label"><span class="sec-num">3</span>Dietary requirements</div>'
     +'<div class="util-card"><p class="util-p">Please share allergies, intolerances and dietary restrictions for everyone in your party before we book. We confirm with each restaurant that they can be accommodated. Changes on arrival may not be possible, as ingredients are prepared in advance.</p>'
-    +'<p class="util-p">Please complete our short dietary questionnaire, one per guest: <a href="'+CONFIG.diet.url+'" target="_blank" rel="noopener" style="color:#A84862;font-weight:600">diet.happycamper.food</a></p></div>'
+    +'<p class="util-p">Please complete our short dietary questionnaire, one per guest: <a href="'+CONFIG.diet.url+'" target="_blank" rel="noopener" style="color:#A84862;font-weight:600">diet.happycamper.food</a></p>'+chefBtns()+'</div>'
     +'<div class="section-label"><span class="sec-num">4</span>Arrival &amp; punctuality</div>'
     +'<div class="util-card"><p class="util-p">Many counters begin at a fixed time, with every guest served together.</p>'
     +ri('🕰️','Follow the arrival time in your itinerary.','It already allows for finding the entrance, which is often discreet.')
@@ -1560,6 +1631,7 @@ function dietCard(fk){
   h+='<p class="util-p">'+esc(d.summary)+'</p><p class="util-p"><strong>'+esc(d.all)+'</strong></p>';
   d.people.forEach(function(p){h+='<div class="diet-person"><div class="diet-name">'+esc(p[0])+'</div><div class="diet-txt">'+esc(p[1])+'</div></div>';});
   if(d.note)h+='<p class="util-p" style="margin-top:10px">'+esc(d.note)+'</p>';
+  if(d.ja)h+='<button type="button" class="dc-btn" onclick="showChef(\''+fk+'\')">🍽️ Show the chef (Japanese)</button>';
   h+='<p class="util-p" style="margin-top:6px">Anything changed? Tell us, or update the form at <a href="'+CONFIG.diet.url+'" target="_blank" rel="noopener" style="color:#A84862;font-weight:600">diet.happycamper.food</a>.</p></div>';
   return h;
 }
