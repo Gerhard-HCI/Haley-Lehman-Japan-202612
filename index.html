@@ -210,6 +210,13 @@
     .map-btn:active{transform:scale(.96)}
     .map-btn.mp{background-color:#131e36!important;color:#FFFFFF!important;border-color:#131e36!important;font-weight:600}
     .map-btn.taxi{background-color:#FFF6E0!important;color:#8A5E12!important;border-color:rgba(176,124,34,.35)!important}
+    .opt-list{margin-top:8px;padding-top:8px;border-top:1px solid #ECEEF4}
+    .opt-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #E2E6EF}
+    .opt-item:last-child{border-bottom:none}
+    .opt-info{flex:1;min-width:0}
+    .opt-name{font-size:13px;font-weight:600;color:#141B2D}
+    .opt-note{font-size:11.5px;color:#55607A;margin-top:1px;line-height:1.45}
+    .opt-map{flex-shrink:0;font-size:11px;font-weight:600;padding:7px 10px;border-radius:8px;min-height:36px;display:flex;align-items:center;border:1px solid #D6DCE8!important;background-color:#FFFFFF!important;color:#131e36!important}
     .map-btn.wa{background-color:#25A35A!important;color:#FFFFFF!important;border-color:#25A35A!important}
 
     /* ── TABLES ── */
@@ -427,7 +434,7 @@
   <div class="hdr-top">
     <div class="hdr-left">
       <div>
-        <div class="hdr-dest">Japan · December 2026<span class="hdr-ver" id="hdr-ver">v1</span></div>
+        <div class="hdr-dest">Japan · December 2026<span class="hdr-ver" id="hdr-ver">v4</span></div>
         <div class="hdr-hc">Happy Camper</div>
       </div>
     </div>
@@ -536,7 +543,7 @@
    Families: L = Lehman, M = Markus, B = both together
 ═══════════════════════════════════════════════════════ */
 var CONFIG = {
-  version: 'v3',
+  version: 'v4',
   tripTitle: 'Japan in Winter',
   client: 'Haley Lehman',
   startDate: '2026-12-21',
@@ -651,8 +658,10 @@ var DAYS = [
         notes:'Morning practice at a sumo stable (keiko) is a rare thing to see: quiet, intense and very close. Then Asakusa and Senso-ji, Tokyo’s oldest temple, with the Nakamise shopping street decorated for the year’s end, and on to Akihabara for games, anime and electronics.',
         alert:'At the stable: sit quietly, no talking during practice and no flash.' },
       { who:'B', time:'~12:30', type:'restaurant', badge:'Suggestion', status:'suggestion',
-        title:'Lunch', sub:'Options to share with you, with each family’s dietary needs in mind',
-        notes:'Keep it light: the food tour starts at 17:00.' },
+        title:'Lunch in Asakusa', sub:'Walk-in ideas · no reservation needed',
+        notes:'Keep it light: the food tour starts at 17:00.',
+        opts:[['Yoroiya','Asakusa ramen with vegan ramen and gyoza, a good choice for Sophie','Yoroiya Asakusa'],
+              ['Tansōan Kenjirō','Handmade soba in a beautiful small room · lunch 12:00–13:30','Tansoan Kenjiro Asakusa']] },
       { who:'B', time:'17:00–20:00', type:'restaurant', badge:'Self-booked', status:'self-booked',
         title:'Evening food tour', sub:'With a local food guide · izakaya, two stops and something sweet · taxi there and back',
         notes:'An easy way into Tokyo’s izakaya culture: small plates, skewers and local favourites in places you would walk straight past on your own. Tell the guide about any dietary restrictions at the start.' }
@@ -672,7 +681,10 @@ var DAYS = [
         q:'Meiji Jingu', addr:'1-1 Yoyogi-kamizonocho, Shibuya-ku, Tokyo 151-8557',
         notes:'A forest walk to the great shrine of the Emperor Meiji, then the energy of Takeshita Street and the architecture of Omotesando. The shrine closes around 16:00 in winter.' },
       { who:'B', time:'~12:30', type:'restaurant', badge:'Suggestion', status:'suggestion',
-        title:'Lunch', sub:'Options to share with you, with each family’s dietary needs in mind', notes:'' },
+        title:'Lunch in Harajuku', sub:'Walk-in ideas · no reservation needed', notes:'',
+        opts:[['AFURI Harajuku','Light yuzu ramen; the Rainbow Vegan bowl suits Sophie and anyone avoiding fish or shellfish','AFURI Harajuku'],
+              ['Harajuku Gyozarō','Pan-fried and boiled gyoza (pork) · cash only','Harajuku Gyozaro'],
+              ['Tamawarai','Celebrated handmade soba · 14 seats, cash only · go at 11:30 to beat the queue','Tamawarai Jingumae']] },
       { who:'B', time:'20:30', type:'restaurant', badge:'Confirmed', status:'confirmed', featured:true, counter:true,
         title:'Sushi Nakano', sub:'Dinner · Edomae sushi · Minami-Aoyama',
         facts:['Christmas Eve','Markus · 5 at the counter, omakase','Lehman · 4 in the private room, à la carte'],
@@ -736,7 +748,8 @@ var DAYS = [
         q:'Kiyomizu-dera', addr:'1-294 Kiyomizu, Higashiyama-ku, Kyoto 605-0862',
         notes:'The great wooden stage of Kiyomizu-dera over the hillside, then down the stone lanes of Ninenzaka and Sannenzaka, lined with old shops and teahouses, and into Gion.' },
       { who:'L', time:'~13:00', type:'restaurant', badge:'Suggestion', status:'suggestion',
-        title:'Lunch', sub:'An option to share with you, close to the taiko lesson', notes:'' },
+        title:'Lunch in Gion', sub:'Walk-in idea · before the 14:00 taiko lesson', notes:'',
+        opts:[['Gion Kyomen','Udon and soba in generous bowls, mostly a local crowd · cash only · skip the shrimp tempura','Gion Kyomen Kyoto']] },
       { who:'M', time:'Morning', type:'transport', badge:'Self-booked', status:'self-booked',
         title:'Shinkansen Mishima → Kyoto', sub:'About two hours · train time to be confirmed',
         q:'Kyoto Station', addr:'Higashishiokoji Kamadonocho, Shimogyo-ku, Kyoto 600-8216',
@@ -795,7 +808,9 @@ var DAYS = [
         title:'JAL JL2005 → Sapporo New Chitose (CTS)', sub:'Itami 11:45 → New Chitose 13:30',
         q:'New Chitose Airport', addr:'987-22 Bibi, Chitose, Hokkaido 066-0012', notes:'' },
       { who:'L', time:'13:30', type:'restaurant', badge:'Suggestion', status:'suggestion',
-        title:'Lunch at the airport', sub:'An option to share with you, before the drive', notes:'' },
+        title:'Lunch at New Chitose', sub:'Domestic terminal, 3rd floor · before the drive', notes:'',
+        opts:[['Hokkaido Ramen Dojo','A street of about ten famous Hokkaido ramen shops in one place · most broths are pork-based','Hokkaido Ramen Dojo New Chitose'],
+              ['Soup Curry GARAKU','Sapporo’s famous soup curry, with a vegetable version for Sophie','Soup Curry GARAKU New Chitose']] },
       { who:'L', time:'13:30', type:'transport', badge:'Confirmed', status:'confirmed',
         title:'Private transfer to Niseko', sub:'New Chitose → Skye Niseko · about 3 hours',
         q:'Skye Niseko', addr:HOTELS.skye.addr,
@@ -914,7 +929,10 @@ var DAYS = [
         title:'Private transfer to New Chitose', sub:'Skye Niseko → CTS · about 3 hours',
         q:'New Chitose Airport', addr:'987-22 Bibi, Chitose, Hokkaido 066-0012', notes:'' },
       { who:'L', time:'Midday', type:'restaurant', badge:'Suggestion', status:'suggestion',
-        title:'Lunch at the airport', sub:'Options to share with you', notes:'New Chitose has some of the best airport food in Japan.' },
+        title:'Lunch at New Chitose', sub:'Plenty of time before the 15:50 flight', notes:'New Chitose has some of the best airport food in Japan.',
+        opts:[['Hokkaido Ramen Dojo','Before security · domestic terminal, 3rd floor · mostly pork broths','Hokkaido Ramen Dojo New Chitose'],
+              ['Soup Curry GARAKU','Before security · domestic terminal, 3rd floor · the vegetable soup curry for Sophie','Soup Curry GARAKU New Chitose'],
+              ['Tomikawa Seimenjo','After security, by the gates · miso ramen, open from 08:00','Tomikawa Seimenjo New Chitose']] },
       { who:'L', time:'15:50–17:35', type:'flight', badge:'Logistics', status:'logistics',
         title:'JAL JL516 → Tokyo Haneda', sub:'New Chitose 15:50 → Haneda 17:35',
         q:'New Chitose Airport', addr:'987-22 Bibi, Chitose, Hokkaido 066-0012',
@@ -963,7 +981,16 @@ var PLACE_IDS = {
   'Kinkaku-ji':'ChIJvUbrwCCoAWARX2QiHCsn5A4',
   'Fushimi Inari Taisha':'ChIJIW0uPRUPAWAR6eI6dRzKGns',
   'Ninenzaka':'ChIJlwyrGNAIAWARNb5hUHdZruY',
-  'Takeshita Street':'ChIJlVne8bqMGGARtX5O6ojMvsI'
+  'Takeshita Street':'ChIJlVne8bqMGGARtX5O6ojMvsI',
+  'Yoroiya Asakusa':'ChIJ-Ww7OsGOGGAR2HJo6XQShOU',
+  'Tansoan Kenjiro Asakusa':'ChIJu2F89eqOGGARAMSvhE4Q90M',
+  'AFURI Harajuku':'ChIJba17TbqMGGARFtDV6hkZbcs',
+  'Harajuku Gyozaro':'ChIJF6tIb6SMGGAR2iuQeXjrMIs',
+  'Tamawarai Jingumae':'ChIJ1X1k7qaMGGARGOc-4AZclSg',
+  'Gion Kyomen Kyoto':'ChIJj5sO_MIIAWARHdCz8NJMc8Y',
+  'Hokkaido Ramen Dojo New Chitose':'ChIJPbQYaGogdV8RaUxIu6A35jM',
+  'Soup Curry GARAKU New Chitose':'ChIJL8q0dwAhdV8RarI27z5zp5I',
+  'Tomikawa Seimenjo New Chitose':'ChIJz6h98mogdV8RWw9GvFwhA14'
 };
 
 /* ═══════════════════════════════════════════════════════
@@ -1239,6 +1266,11 @@ function renderStop(stop,di,si,day){
     h+='</div>';
   }
   if(stop.notes)h+='<div class="stop-notes">'+esc(stop.notes)+'</div>';
+  if(stop.opts&&stop.opts.length){
+    h+='<div class="opt-list">';
+    stop.opts.forEach(function(o){h+='<div class="opt-item"><div class="opt-info"><div class="opt-name">'+esc(o[0])+'</div>'+(o[1]?'<div class="opt-note">'+esc(o[1])+'</div>':'')+'</div>'+(o[2]?'<a class="opt-map" href="'+gm(o[2])+'" target="_blank" rel="noopener" aria-label="Open '+esc(o[0])+' in Google Maps">📍 Map</a>':'')+'</div>';});
+    h+='</div>';
+  }
   if(stop.alert)h+='<div class="stop-alert">⚠ '+esc(stop.alert)+'</div>';
   if(hasLoc){
     var qEsc=esc(stop.q||'').replace(/'/g,'\\\'');
