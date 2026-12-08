@@ -543,7 +543,7 @@
    Families: L = Lehman, M = Markus, B = both together
 ═══════════════════════════════════════════════════════ */
 var CONFIG = {
-  version: 'v5',
+  version: 'v6',
   tripTitle: 'Japan in Winter',
   client: 'Haley Lehman',
   startDate: '2026-12-21',
@@ -1063,7 +1063,25 @@ var DIET = {
         ],
         notes:['重度のアレルギーはありません。微量の混入は問題ありません。','醤油・ナッツ・ごまは大丈夫です。','お寿司では、ソフィー様・ステラ様・ジョナサン様は主にサーモンとマグロをいただきます。']
       } },
-  M:{ summary:null, all:null, people:[], note:null }
+  M:{ summary:'No allergies reported. No seafood, meat, poultry, gluten, nut or sesame restrictions; regular soy sauce is fine.',
+      all:'All: no organ meats or offal.',
+      people:[
+        ['Bryce','Organ meats only.'],
+        ['Lucy','Organ meats only.'],
+        ['Lola','Organ meats only.'],
+        ['Liv','Organ meats only.']
+      ],
+      note:'We have not yet received Lizzy’s questionnaire. Please complete it at diet.happycamper.food so we can confirm her details with each kitchen.',
+      ja:{
+        all:['内臓・ホルモン類'],
+        people:[
+          ['ブライス','Bryce',[],''],
+          ['ルーシー','Lucy',[],''],
+          ['ローラ','Lola',[],''],
+          ['リヴ','Liv',[],'']
+        ],
+        notes:['アレルギーはありません。','内臓類以外に苦手な食材はありません。魚介類・お肉・醤油・ナッツ・ごまは大丈夫です。']
+      } }
 };
 
 /* Discover */
